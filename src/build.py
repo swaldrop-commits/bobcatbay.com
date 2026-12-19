@@ -168,8 +168,8 @@ def build_home():
 
 <section class="section section--alt"><div class="container split split--center">
 <div>{pic("owner-family-photo", "The owners of BobCat Bay RV Rentals", sizes="(max-width:800px) 100vw, 40vw", cls="rounded", w=1600, h=1600)}</div>
-<div><span class="eyebrow">About us</span><h2>Locally owned in Tampa</h2>
-<p class="lead">We own and take care of this RV ourselves. It's cleaned and checked before every trip, and you deal directly with the owner from booking to drop-off.</p>
+<div><span class="eyebrow">About</span><h2>Owner-run, based in Tampa</h2>
+<p class="lead">BobCat Bay is a small, owner-run RV rental based in Tampa. You deal with the owner directly, from booking to return.</p>
 <div class="btn-row"><a class="btn btn--outline" href="contact.html">Request Your Dates</a></div></div>
 </div></section>"""
     page("index.html", "Tampa RV Rental | BobCat Bay RV Rentals",
