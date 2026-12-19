@@ -5,7 +5,7 @@ import json, os, datetime
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
 SITE = "https://www.bobcatbay.com"
-LIVE_URL = "https://swaldrop-commits.github.io/bobcatbay.com"  # where the site is served now; change to SITE after the domain switch
+LIVE_URL = SITE  # custom domain is live; was https://swaldrop-commits.github.io/bobcatbay.com during preview
 
 # Contact form: Web3Forms access key (public-safe). Get one free at web3forms.com for steve@bobcatbay.com.
 # While empty, the contact page shows phone/email buttons instead of the form.
