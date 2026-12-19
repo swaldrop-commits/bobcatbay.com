@@ -8,6 +8,7 @@ Steve may ask for changes in chat. Make the change, publish, and reply with the 
 - `docs/css/styles.css`, `docs/js/main.js` — edit directly.
 - `docs/img/` — images. Each photo has `name-800.webp` and `name-1600.webp`.
 - `docs/index/` and `docs/rv_rental_details/` redirect old WebStarts addresses to the home page.
+- Hosting: GitHub Pages on swaldrop-commits/bobcatbay.com. The custom domain is NOT set yet; Steve wants to approve before any DNS change (DNS is at GoDaddy).
 
 ## Publish a change
 1. Edit `src/build.py` (and/or css/js).
@@ -19,7 +20,8 @@ Steve may ask for changes in chat. Make the change, publish, and reply with the 
 Convert to WebP at 800 and 1600 px wide (Pillow, quality ~78, apply EXIF rotation), save as `docs/img/<descriptive-name>-800.webp` / `-1600.webp`, then add it to `GALLERY` in build.py or reference it with `pic("<descriptive-name>", "alt text")`.
 
 ## Settings in build.py
-- `WEB3FORMS_KEY` — contact form key (Web3Forms, emails steve@bobcatbay.com). Empty = contact page shows email/call buttons instead of the form.
+- `WEB3FORMS_KEY` — contact/rental request form key (Web3Forms account for steve@bobcatbay.com). Form fields match the old WebStarts rental page (dates, location, people, pets, home address) because Steve needs them for the booking and contract.
+- `LIVE_URL` — where the site is served now (github.io preview). The form redirects to LIVE_URL/thank-you.html. Change to SITE when the domain is switched (and add docs/CNAME back).
 - `GCAL_ID` — public Google Calendar ID for the Availability page. Empty = "ask us about your dates" box.
 
 ## Rules

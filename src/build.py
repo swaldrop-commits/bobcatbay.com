@@ -5,6 +5,7 @@ import json, os, datetime
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
 SITE = "https://www.bobcatbay.com"
+LIVE_URL = "https://swaldrop-commits.github.io/bobcatbay.com"  # where the site is served now; change to SITE after the domain switch
 
 # Contact form: Web3Forms access key (public-safe). Get one free at web3forms.com for steve@bobcatbay.com.
 # While empty, the contact page shows phone/email buttons instead of the form.
@@ -60,7 +61,7 @@ def footer():
   <div class="footer-bottom"><span>© {datetime.date.today().year} {BIZ['legal']}</span><span>Tampa Bay RV rentals</span></div>
 </div></footer>
 <div class="call-bar"><a href="tel:{BIZ['tel']}">Call Now</a><a href="contact.html">Book Now</a></div>
-<script src="js/main.js" defer></script>"""
+<script src="js/main.js?v=2" defer></script>"""
 
 def org_schema():
     return {
@@ -94,7 +95,7 @@ def page(file, title, desc, body, noindex=False):
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=2">
 {ld}
 </head>
 <body>
@@ -138,7 +139,7 @@ GALLERY = [
 def build_home():
     feats = "".join(f'<div class="card reveal"><h3>{t}</h3><p>{d}</p></div>' for t, d in FEATURES)
     specs = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in SPECS)
-    gal = "".join(f'<figure><a href="img/{n}-1600.webp">{pic(n, a, sizes="(max-width:700px) 50vw, 33vw")}</a></figure>' for n, a in GALLERY[1:])
+    gal = "".join(f'<figure><a href="img/{n}-1600.webp" data-lightbox data-caption="{a}">{pic(n, a, sizes="(max-width:700px) 50vw, 33vw")}</a></figure>' for n, a in GALLERY[1:])
     body = f"""<section class="hero"><picture>{pic("rv-exterior-campsite-hero", "", eager=True)}</picture><div class="container">
 <span class="eyebrow">Tampa Bay RV Rentals</span>
 <h1>Explore the great outdoors in our {RV}</h1>
@@ -166,10 +167,10 @@ def build_home():
 </div></section>
 
 <section class="section section--alt"><div class="container split split--center">
-<div>{pic("owner-family-photo", "The BobCat Bay family", sizes="(max-width:800px) 100vw, 40vw", cls="rounded", w=1600, h=1600)}</div>
-<div><span class="eyebrow">Family owned</span><h2>A local Tampa family business</h2>
-<p class="lead">BobCat Bay is run by a Tampa family who loves getting outdoors. We keep our RV clean, well maintained and ready, so all you have to do is enjoy the trip.</p>
-<div class="btn-row"><a class="btn btn--outline" href="contact.html">Get in Touch</a></div></div>
+<div>{pic("owner-family-photo", "The owners of BobCat Bay RV Rentals", sizes="(max-width:800px) 100vw, 40vw", cls="rounded", w=1600, h=1600)}</div>
+<div><span class="eyebrow">About us</span><h2>Locally owned in Tampa</h2>
+<p class="lead">We own and take care of this RV ourselves. It's cleaned and checked before every trip, and you deal directly with the owner from booking to drop-off.</p>
+<div class="btn-row"><a class="btn btn--outline" href="contact.html">Request Your Dates</a></div></div>
 </div></section>"""
     page("index.html", "Tampa RV Rental | BobCat Bay RV Rentals",
          f"Rent our {RV} in Tampa. Sleeps 8, full kitchen and bath, outdoor kitchen, easy to tow. Perfect for family trips and weekends.", body)
@@ -193,26 +194,40 @@ def build_contact():
     if WEB3FORMS_KEY:
         form = f"""<form class="form" method="POST" action="https://api.web3forms.com/submit">
   <input type="hidden" name="access_key" value="{WEB3FORMS_KEY}">
-  <input type="hidden" name="subject" value="New RV rental inquiry from bobcatbay.com">
-  <input type="hidden" name="redirect" value="{SITE}/thank-you">
+  <input type="hidden" name="subject" value="New RV rental request from bobcatbay.com">
+  <input type="hidden" name="from_name" value="BobCat Bay website">
+  <input type="hidden" name="redirect" value="{LIVE_URL}/thank-you.html">
   <input type="checkbox" name="botcheck" class="hidden" style="display:none">
+  <fieldset><legend>Your trip</legend>
+  <div class="form-row"><label>Pick-up date *<input type="date" name="pickup_date" required></label>
+  <label>Return date *<input type="date" name="return_date" required></label></div>
+  <label>Rental location (where the RV is going) *<input name="rental_location" required placeholder="Campground, RV park or address"></label>
+  <div class="form-row"><label>People staying in the camper *<select name="people" required><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+  <label>Pets staying in the camper *<select name="pets" required><option value="">Choose</option><option>No pets</option><option>1</option><option>2</option><option>3</option></select></label></div>
+  <label>Pet details (breed, age and weight)<textarea name="pet_details" rows="2"></textarea></label>
+  </fieldset>
+  <fieldset><legend>About you</legend>
   <div class="form-row"><label>Full name *<input name="name" required autocomplete="name"></label>
-  <label>Email *<input type="email" name="email" required autocomplete="email"></label></div>
-  <div class="form-row"><label>Phone *<input type="tel" name="phone" required autocomplete="tel"></label>
-  <label>Rental dates<input name="dates" placeholder="e.g. Mar 6 to Mar 9"></label></div>
-  <label>Where are you headed?<input name="location"></label>
-  <label>Anything else about your stay<textarea name="message" rows="5"></textarea></label>
+  <label>Phone *<input type="tel" name="phone" required autocomplete="tel"></label></div>
+  <label>Email *<input type="email" name="email" required autocomplete="email"></label>
+  <label>Street address<input name="street" autocomplete="address-line1"></label>
+  <label>Address line 2<input name="address_line_2" autocomplete="address-line2"></label>
+  <div class="form-row form-row--3"><label>City<input name="city" autocomplete="address-level2"></label>
+  <label>State<input name="state" autocomplete="address-level1"></label>
+  <label>ZIP<input name="zip" autocomplete="postal-code" inputmode="numeric"></label></div>
+  </fieldset>
+  <label>Anything else about your stay<textarea name="message" rows="4"></textarea></label>
   <button class="btn btn--primary" type="submit">Send Request</button>
   <p class="note">We never share your information.</p>
 </form>"""
     else:
         form = f"""<div class="card"><h3>Send us your dates</h3><p>Email or call with your rental dates, where you're headed and how many people, and we'll get right back to you.</p>
 <div class="btn-row"><a class="btn btn--primary" href="mailto:{BIZ['email']}?subject=RV%20rental%20inquiry">Email {BIZ['email']}</a><a class="btn btn--outline" href="tel:{BIZ['tel']}">Call {BIZ['phone']}</a></div></div>"""
-    body = f"""<section class="page-head"><div class="container"><span class="eyebrow">Contact</span><h1>Let's start your adventure</h1>
-<p class="lead">Ready to book or have questions? We're here to help you plan the perfect getaway.</p></div></section>
-<section class="section"><div class="container split">
+    body = f"""<section class="page-head"><div class="container"><span class="eyebrow">Contact</span><h1>Request your RV rental</h1>
+<p class="lead">Send your dates and trip details and we'll confirm availability and get your booking started. Questions? Call or email anytime.</p></div></section>
+<section class="section"><div class="container split split--form">
 <div>{form}</div>
-<div class="contact-info"><h2>How can we help?</h2><ul>
+<div class="contact-info"><h2>Prefer to talk?</h2><ul>
 <li><a href="tel:{BIZ['tel']}">{BIZ['phone']}</a></li><li><a href="mailto:{BIZ['email']}">{BIZ['email']}</a></li>
 <li><address>{BIZ['street']}<br>{BIZ['city']}, {BIZ['state']} {BIZ['zip']}</address></li></ul>
 <div class="map"><iframe title="Map" loading="lazy" src="https://www.google.com/maps?q={ADDR_Q.replace(' ', '+')}&output=embed"></iframe></div></div>
