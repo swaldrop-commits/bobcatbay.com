@@ -23,6 +23,8 @@ Convert to WebP at 800 and 1600 px wide (Pillow, quality ~78, apply EXIF rotatio
 - `WEB3FORMS_KEY` — contact/rental request form key (Web3Forms account for steve@bobcatbay.com). Form fields match the old WebStarts rental page (dates, location, people, pets, home address) because Steve needs them for the booking and contract.
 - `LIVE_URL` — where the site is served now (github.io preview). The form redirects to LIVE_URL/thank-you.html. Change to SITE when the domain is switched (and add docs/CNAME back).
 
+- Favicon/icons (docs/favicon.ico, docs/img/icon-*.png) are the exact files from the old WebStarts site (black logo on transparent). Keep the old site's branding assets unchanged unless Steve asks.
+
 ## Rules
 - Public email: steve@bobcatbay.com. Phone: (813) 736-0532. Mailing address: 9225 Bay Plaza Blvd STE 417-1153, Tampa, FL 33619.
 - Email for bobcatbay.com runs on Google Workspace. Never change MX or TXT DNS records.
