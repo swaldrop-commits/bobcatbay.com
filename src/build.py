@@ -10,9 +10,6 @@ LIVE_URL = "https://swaldrop-commits.github.io/bobcatbay.com"  # where the site 
 # Contact form: Web3Forms access key (public-safe). Get one free at web3forms.com for steve@bobcatbay.com.
 # While empty, the contact page shows phone/email buttons instead of the form.
 WEB3FORMS_KEY = "55da14a4-6bbb-4466-a245-a99e4ff13097"
-# Availability: public Google Calendar ID (e.g. "abc123@group.calendar.google.com").
-# While empty, the availability page asks visitors to call or email for dates.
-GCAL_ID = ""
 
 BIZ = {
     "name": "BobCat Bay RV Rentals",
@@ -32,7 +29,7 @@ def pic(name, alt, sizes="100vw", eager=False, cls="", w=1600, h=1027):
     return (f'<img src="img/{name}-1600.webp" srcset="img/{name}-800.webp 800w, img/{name}-1600.webp 1600w" '
             f'sizes="{sizes}" alt="{alt}" width="{w}" height="{h}" {load}{c}>')
 
-NAV = [("index.html", "Home"), ("availability.html", "Availability"), ("contact.html", "Contact")]
+NAV = [("index.html", "Home"), ("contact.html", "Contact")]
 
 def header(current):
     items = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{l}</a></li>' for h, l in NAV)
@@ -144,7 +141,7 @@ def build_home():
 <span class="eyebrow">Tampa Bay RV Rentals</span>
 <h1>Explore the great outdoors in our {RV}</h1>
 <p class="lead">Comfort, convenience and adventure in one easy-to-tow travel trailer. Ideal for family getaways, weekends away or longer trips.</p>
-<div class="btn-row"><a class="btn btn--primary" href="contact.html">Rent This RV</a><a class="btn btn--ghost" href="availability.html">Check Availability</a></div>
+<div class="btn-row"><a class="btn btn--primary" href="contact.html">Rent This RV</a><a class="btn btn--ghost" href="tel:{BIZ['tel']}">Call {BIZ['phone']}</a></div>
 </div></section>
 
 <section class="section"><div class="container">
@@ -174,21 +171,6 @@ def build_home():
 </div></section>"""
     page("index.html", "Tampa RV Rental | BobCat Bay RV Rentals",
          f"Rent our {RV} in Tampa. Sleeps 8, full kitchen and bath, outdoor kitchen, easy to tow. Perfect for family trips and weekends.", body)
-
-def build_availability():
-    if GCAL_ID:
-        cal = (f'<div class="cal"><iframe title="RV availability calendar" loading="lazy" '
-               f'src="https://calendar.google.com/calendar/embed?src={GCAL_ID}&ctz=America%2FNew_York&mode=MONTH&showPrint=0&showTabs=0&showCalendars=0&showTitle=0" '
-               f'frameborder="0" scrolling="no"></iframe></div><p class="note">Dates shown are booked. Open dates are available.</p>')
-    else:
-        cal = (f'<div class="card center"><h3>Ask us about your dates</h3><p>Call, text or email and we\'ll confirm availability right away.</p>'
-               f'<div class="btn-row" style="justify-content:center"><a class="btn btn--primary" href="contact.html">Request Dates</a>'
-               f'<a class="btn btn--outline" href="tel:{BIZ["tel"]}">Call {BIZ["phone"]}</a></div></div>')
-    body = f"""<section class="page-head"><div class="container"><span class="eyebrow">Availability</span><h1>Check RV availability</h1>
-<p class="lead">See when our {RV} is open and plan your next trip.</p></div></section>
-<section class="section"><div class="container">{cal}</div></section>"""
-    page("availability.html", "RV Availability | BobCat Bay RV Rentals, Tampa FL",
-         f"Check availability for our {RV} RV rental in Tampa, and plan your next trip.", body)
 
 def build_contact():
     if WEB3FORMS_KEY:
@@ -243,12 +225,14 @@ def build_misc():
          '<section class="page-head"><div class="container"><h1>Page not found</h1><p class="lead">That page has moved or doesn\'t exist.</p>'
          '<div class="btn-row"><a class="btn btn--primary" href="/">Go to Home</a></div></div></section>', noindex=True)
     # Old WebStarts addresses -> new pages
+    with open(os.path.join(OUT, "availability.html"), "w") as f:  # page removed; send old links to the booking form
+        f.write(f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=contact.html"><link rel="canonical" href="{SITE}/contact"><meta name="robots" content="noindex"><title>Redirecting</title>')
     for old, new in [("index", "/"), ("rv_rental_details", "/")]:
         os.makedirs(os.path.join(OUT, old), exist_ok=True)
         with open(os.path.join(OUT, old, "index.html"), "w") as f:
             f.write(f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={new}"><link rel="canonical" href="{SITE}{new}"><title>Redirecting</title>')
     today = datetime.date.today().isoformat()
-    urls = [SITE + "/", SITE + "/availability", SITE + "/contact"]
+    urls = [SITE + "/", SITE + "/contact"]
     with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
@@ -262,5 +246,5 @@ def build_misc():
 
 if __name__ == "__main__":
     for d in ("", "css", "js", "img"): os.makedirs(os.path.join(OUT, d), exist_ok=True)
-    build_home(); build_availability(); build_contact(); build_misc()
+    build_home(); build_contact(); build_misc()
     print("built")
